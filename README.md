@@ -26,11 +26,11 @@ npm run preview
 
 ## Команда
 
-| Учасник | Відповідальність |
-| --- | --- |
-| Діма, тимлід | `app`, `shared`, `pages/show`, `pages/not-found`, `widgets/cast`, `widgets/show-grid`, CI, деплой |
-| Катя | `entities/show`, `features/search`, `features/catalog`, `widgets/spotlight`, `pages/catalog` |
-| Настя | `entities/library`, `features/watchlist`, `features/rating`, `pages/library` |
+| Учасник | GitHub | Відповідальність |
+| --- | --- | --- |
+| Дмитро (тимлід) | @SwagDispenser | `app`, `shared`, `pages/show`, `pages/not-found`, `widgets/cast`, `widgets/show-grid`, CI, деплой |
+| Катерина | @oldiix | `entities/show`, `features/search`, `features/catalog`, `widgets/spotlight`, `pages/catalog` |
+| Анастасія | @smilezevil | `entities/library`, `features/watchlist`, `features/rating`, `pages/library` |
 
 ## Маршрути
 
@@ -46,7 +46,21 @@ npm run preview
 
 ## Архітектура
 
-Застосунок використовує Composition API, strict TypeScript, Pinia, Vue Router і компоненти PrimeVue в режимі unstyled. Стилі написано на SCSS за BEM. Кожен слайс відкриває публічний API через `index.ts`.
+Застосунок використовує Composition API, strict TypeScript, Pinia, Vue Router і компоненти PrimeVue в режимі unstyled. Стилі написано на SCSS за BEM.
+
+Проєкт побудовано за Feature-Sliced Design. Шари (залежності лише згори вниз): `app → pages → widgets → features → entities → shared`.
+
+```
+src/
+├── app/        ініціалізація, router, плагін збереження, тема
+├── pages/      catalog, show, library, not-found
+├── widgets/    spotlight, show-grid, cast
+├── features/   search, catalog, watchlist, rating
+├── entities/   show, library
+└── shared/     api, lib, ui
+```
+
+Правила: слайс імпортує лише з нижчих шарів; слайси одного шару не імпортують один одного; зовні слайс доступний тільки через `index.ts`; `shared` нічого не знає про предметну область.
 
 - `app` ініціалізує застосунок, плагін збереження й тему. Router підключає маршрути з публічних модулів сторінок.
 - `pages` збирає сторінки каталогу, серіалу, бібліотеки та 404.

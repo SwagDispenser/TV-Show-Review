@@ -1,43 +1,98 @@
-# web-systems-final
+# Showly — TV Show Explorer
 
-This template should help get you started developing with Vue 3 in Vite.
+Україномовний каталог серіалів на Vue 3. Знайдіть серіал за назвою чи жанром, відкрийте опис і акторський склад, додайте серіал до списку або збережіть оцінку від 1 до 10 з особистою нотаткою.
 
-## Recommended IDE Setup
+[Відкрити Showly на GitHub Pages](https://swagdispenser.github.io/TV-Show-Review/)
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+## Локальний запуск
 
-## Recommended Browser Setup
-
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
-
-## Type Support for `.vue` Imports in TS
-
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
-
-## Customize configuration
-
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
+Потрібні Node.js 22.22+ та npm. У `.nvmrc` вказано перевірену версію Node.js. Для роботи з API потрібен інтернет. Ключі API та локальні змінні оточення не потрібні.
 
 ```sh
-npm install
-```
-
-### Compile and Hot-Reload for Development
-
-```sh
+npm ci
 npm run dev
 ```
 
-### Type-Check, Compile and Minify for Production
+Відкрийте адресу з термінала. У клоні репозиторію `npm ci` також налаштовує Husky. Перед комітом запускаються ESLint і перевірка типів.
 
 ```sh
+npm run lint
+npm run type-check
 npm run build
+npm run preview
 ```
-# web-system-final
+
+Результат збірки потрапляє до `dist`. Команда `type-check` запускає `vue-tsc --noEmit` для застосунку і `tsc --noEmit` для конфігурації Vite.
+
+## Команда
+
+| Учасник | GitHub | Відповідальність |
+| --- | --- | --- |
+| Дмитро (тимлід) | @SwagDispenser | `app`, `shared`, `pages/show`, `pages/not-found`, `widgets/cast`, `widgets/show-grid`, CI, деплой |
+| Катерина | @oldiix | `entities/show`, `features/search`, `features/catalog`, `widgets/spotlight`, `pages/catalog` |
+| Анастасія | @smilezevil | `entities/library`, `features/watchlist`, `features/rating`, `pages/library` |
+
+## Маршрути
+
+| Шлях | Сценарій |
+| --- | --- |
+| `/#/` | Каталог із добіркою серіалів, пошуком, фільтром, сортуванням і пагінацією |
+| `/#/shows/169` | Опис, актори, закладка, створення, редагування й видалення оцінки та нотатки |
+| `/#/watchlist` | Серіали зі списку для перегляду |
+| `/#/ratings` | Власні оцінки за спаданням і нотатки |
+| Інші шляхи | Сторінка 404 з переходом до каталогу |
+
+Спробуйте `/#/?q=Sherlock&genre=Drama&sort=name`. Параметр `q` оновлюється через 400 мс після введення. `batch` позначає добірку TVmaze, `page` — сторінку всередині добірки. Обидва починаються з 1. Навігація браузера відновлює параметри.
+
+## Архітектура
+
+Застосунок використовує Composition API, strict TypeScript, Pinia, Vue Router і компоненти PrimeVue в режимі unstyled. Стилі написано на SCSS за BEM.
+
+Проєкт побудовано за Feature-Sliced Design. Шари (залежності лише згори вниз): `app → pages → widgets → features → entities → shared`.
+
+```
+src/
+├── app/        ініціалізація, router, плагін збереження, тема
+├── pages/      catalog, show, library, not-found
+├── widgets/    spotlight, show-grid, cast
+├── features/   search, catalog, watchlist, rating
+├── entities/   show, library
+└── shared/     api, lib, ui
+```
+
+Правила: слайс імпортує лише з нижчих шарів; слайси одного шару не імпортують один одного; зовні слайс доступний тільки через `index.ts`; `shared` нічого не знає про предметну область.
+
+- `app` ініціалізує застосунок, плагін збереження й тему. Router підключає маршрути з публічних модулів сторінок.
+- `pages` збирає сторінки каталогу, серіалу, бібліотеки та 404.
+- `widgets` об’єднує добірку, сітку карток і акторський склад.
+- `features` реалізує пошук, керування каталогом, закладки та оцінювання.
+- `entities` містить моделі серіалу й акторів, Repository, картку та персональну бібліотеку.
+- `shared` надає HTTP-клієнт, `useResource`, сповіщення, кнопки, вибір значень, пагінацію та відображення станів запиту.
+
+## Джерела даних
+
+**Серверний стан.** [TVmaze API](https://www.tvmaze.com/api) надає серіали, рейтинги TVmaze й акторський склад. `showRepository` використовує клієнт із `shared/api`, перетворює DTO у моделі, кешує деталі й запити акторів. `useResource` керує завантаженням, помилками, повторними запитами та відкидає застарілі відповіді.
+
+| Запит до `https://api.tvmaze.com` | Призначення |
+| --- | --- |
+| `/shows?page=N` | Серверна сторінка з індексом від нуля |
+| `/search/shows?q=...` | Пошук без серверної пагінації |
+| `/shows/:id` | Деталі за ідентифікатором |
+| `/shows/:id/cast` | Актори й ролі |
+
+Фільтрація за жанром, сортування та поділ на сторінки по 18 карток працюють у межах отриманої добірки або пошукової відповіді. Кнопки під каталогом змінюють серверну добірку. Назви й описи зберігають мову джерела. Дані та зображення надано [TVmaze](https://www.tvmaze.com/), умови використання даних — [CC BY-SA](https://creativecommons.org/licenses/by-sa/4.0/).
+
+**Клієнтський стан.** Setup stores Pinia зберігають тему, закладки за ID, оцінки та нотатки. Власний плагін записує їх у `localStorage` поточного браузера й домену. Зміни застосовуються після успішного запису. Зняття закладки залишає оцінку й нотатку. Видалення оцінки прибирає і пов’язану нотатку. Синхронізації між пристроями немає.
+
+## Чотири розширення
+
+1. Ліниве завантаження сторінок через динамічні імпорти.
+2. Попереднє завантаження акторів після 400 мс наведення чи клавіатурного фокуса на картці.
+3. Анімації переходів між сторінками, слайдами й сповіщеннями через `Transition` із підтримкою `prefers-reduced-motion`.
+4. Темна тема зі збереженням у браузері.
+
+## GitHub Flow і публікація
+
+Кожна задача має окрему гілку від актуальної `main` та PR із `Closes #N`. Потрібні успішний `check` і один approve іншого учасника. Використовуємо Conventional Commits та Create a merge commit.
+
+У Settings → Pages → Build and deployment виберіть GitHub Actions. Workflow `.github/workflows/ci.yml` перевіряє PR і повторює перевірки після merge. Лише push у `main` запускає публікацію перевіреної збірки. CI задає `PAGES_BASE=/TV-Show-Review/` з назви репозиторію. Для хостингу в корені домену Vite використовує `/`. Hash history дозволяє напряму відкривати вкладені маршрути без перенаправлень на сервері.

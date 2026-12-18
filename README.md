@@ -2,7 +2,7 @@
 
 Україномовний каталог серіалів на Vue 3. Знайдіть серіал за назвою чи жанром, відкрийте опис і акторський склад, додайте серіал до списку або збережіть оцінку від 1 до 10 з особистою нотаткою.
 
-[Відкрити Showly на GitHub Pages](https://swagdispenser.github.io/web-system-final/)
+[Відкрити Showly на GitHub Pages](https://swagdispenser.github.io/TV-Show-Review/)
 
 ## Локальний запуск
 
@@ -81,4 +81,4 @@ npm run preview
 
 Кожна задача має окрему гілку від актуальної `main` та PR із `Closes #N`. Потрібні успішний `check` і один approve іншого учасника. Використовуємо Conventional Commits та Create a merge commit.
 
-У Settings → Pages → Build and deployment виберіть GitHub Actions. Workflow `.github/workflows/ci.yml` перевіряє PR і повторює перевірки після merge. Лише push у `main` запускає публікацію перевіреної збірки. CI задає `PAGES_BASE=/web-system-final/` з назви репозиторію. Для хостингу в корені домену Vite використовує `/`. Hash history дозволяє напряму відкривати вкладені маршрути без перенаправлень на сервері.
+У Settings → Pages → Build and deployment виберіть GitHub Actions. Workflow `.github/workflows/ci.yml` перевіряє PR і повторює перевірки після merge. Лише push у `main` запускає публікацію перевіреної збірки. CI задає `PAGES_BASE=/TV-Show-Review/` з назви репозиторію. Для хостингу в корені домену Vite використовує `/`. Hash history дозволяє напряму відкривати вкладені маршрути без перенаправлень на сервері.
